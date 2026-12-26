@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Mein Jahresplan 2027</title>
+
+  <!-- PWA / App-Verhalten -->
+  <meta name="theme-color" content="#f6f2eb" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Plan 2027" />
+
+  <style>
+    :root {
+      --bg: #f6f2eb;
+      --surface: #ffffff;
+      --surface-soft: #fbf9f5;
+      --text: #2c2621;
+      --muted: #6f665d;
+      --accent: #b89f82;
+      --accent-dark: #8f7558;
+      --border: #e6dfd5;
+      --success: #5d7a64;
+      --danger: #9e5b52;
+      --radius: 18px;
+      --shadow: 0 8px 24px rgba(44, 38, 33, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    .app {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 16px 16px calc(96px + env(safe-area-inset-bottom));
+    }
+
+    header.topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .nav-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button, input, textarea, select {
+      font: inherit;
+      font-size: 16px;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 12px;
+      min-height: 44px;
+      padding: 10px 14px;
+      font-weight: 500;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    button.primary:hover {
+      background: var(--accent-dark);
+    }
+
+    button.active {
+      background: var(--text);
+      color: #fff;
+      border-color: var(--text);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .card h2, .card h3 {
+      margin: 0 0 8px;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    textarea, input[type="text"], input[type="number"], select {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 12px;
+      min-height: 44px;
+    }
+
+    textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    .months-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (min-width: 700px) {
+      .months-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .month-card {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .month-card.locked {
+      opacity: 0.6;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #ece5da;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .badge.done {
+      background: #dce8df;
+      color: var(--success);
+    }
+
+    .progress {
+      height: 8px;
+      background: #eae3d8;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress > div {
+      height: 100%;
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 14px;
+    }
+
+    .tabs button {
+      white-space: nowrap;
+      flex: 0 0 auto;
+    }
+
+    .cal-header, .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .cal-dow {
+      text-align: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 4px 0;
+    }
+
+    .cal-day {
+      min-height: 64px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: 12px;
+      padding: 6px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .cal-day.empty {
+      background: transparent;
+      border-color: transparent;
+      pointer-events: none;
+    }
+
+    .cal-day.selected {
+      border-color: var(--text);
+      background: #f2ece2;
+    }
+
+    .day-num {
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .dots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-dark);
+    }
+
+    .dot.routine {
+      background: var(--success);
+    }
+
+    .dot.mood {
+      background: #c98a5b;
+    }
+
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+
+    .mood-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .mood-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+    }
+
+    .mood-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 12px 8px;
+      font-size: 0.86rem;
+    }
+
+    .mood-btn span.emoji {
+      font-size: 1.5rem;
+    }
+
+    .fab-plus {
+      position: fixed;
+      left: 18px;
+      bottom: calc(18px + env(safe-area-inset-bottom));
+      width: 58px;
+      height: 58px;
+      border-radius: 999px;
+      background: var(--text);
+      color: #fff;
+      border: none;
+      font-size: 1.8rem;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 28px rgba(44, 38, 33, 0.24);
+      z-index: 40;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(44, 38, 33, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 20px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .weekday-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .weekday-chip {
+      min-width: 44px;
+      padding: 8px 10px;
+      font-size: 0.88rem;
+    }
+
+    .row-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1>Mein Jahresplan 2027</h1>
+        <p id="subtitle">Schritt 1: Jahres-Fragen</p>
+      </div>
+      <div class="nav-pills">
+        <button id="navYearQ" onclick="goScreen('yearQ')">Jahres-Fragen</button>
+        <button id="navOverview" onclick="goScreen('overview')">Jahresübersicht</button>
+      </div>
+    </header>
+
+    <main id="view"></main>
+  </div>
+
+  <!-- Einziger Ort für neue Routinen: runder „+“-Button unten links -->
+  <button class="fab-plus" title="Neue Routine anlegen" aria-label="Neue Routine anlegen" onclick="openRoutineModal()">+</button>
+
+  <!-- Routine-Modal -->
+  <div class="modal-backdrop" id="routineModal" onclick="closeRoutineModal(event)">
+    <div class="modal" onclick="event.stopPropagation()">
+      <h3>Neue Routine planen</h3>
+      <p class="muted">Lege hier fest, was du machst, wie oft und wie lange.</p>
+
+      <div class="field">
+        <label for="rTitle">Was ist es?</label>
+        <input id="rTitle" type="text" placeholder="z. B. Sport, Lesen, Dehnen" />
+      </div>
+
+      <div class="field">
+        <label for="rFreq">Wie oft?</label>
+        <select id="rFreq" onchange="toggleWeekdayPicker()">
+          <option value="daily">Jeden Tag</option>
+          <option value="weekdays">Bestimmte Wochentage</option>
+          <option value="monthly">Einmal im Monat (1. Tag)</option>
+          <option value="once">Einmalig (ausgewählter Tag)</option>
+        </select>
+      </div>
+
+      <div class="field" id="weekdayPicker" style="display:none;">
+        <label>Wochentage wählen</label>
+        <div class="weekday-row" id="weekdayChips"></div>
+      </div>
+
+      <div class="field">
+        <label for="rDuration">Wie lange? (Minuten)</label>
+        <input id="rDuration" type="number" min="1" max="600" value="35" />
+      </div>
+
+      <div class="row-actions">
+        <button class="primary" onclick="saveRoutine()">Routine speichern</button>
+        <button onclick="closeRoutineModal()">Abbrechen</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "jahresplan_2027_v1";
